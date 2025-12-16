@@ -25,7 +25,6 @@ import exportSvgPaths from './imports/svg-o6fjxj41li';
 import imgCapsule from "figma:asset/371be526cb6c078a2a123792205d9842b99edd6d.png";
 import imgCapsule1 from "figma:asset/eae313a48883a46e7a2a60ee806e73a8052191be.png";
 import { Toaster } from './components/ui/sonner';
-import { DataLayers } from './components/DataLayers';
 
 export default function App() {
   const [currentOperationalPeriod, setCurrentOperationalPeriod] = useState<OperationalPeriod>({
@@ -57,13 +56,13 @@ export default function App() {
   const [mapPanelDock, setMapPanelDock] = useState<'left' | 'bottom'>('left');
   // Drag-to-bottom disabled
   const [leftPanelCollapsed, setLeftPanelCollapsed] = useState(false);
-  const [rightPanelCollapsed, setRightPanelCollapsed] = useState(false);
   const [isChatDragging, setIsChatDragging] = useState(false);
   const chatDragStart = useRef<{ x: number; y: number } | null>(null);
   const [chatFloatingBottom, setChatFloatingBottom] = useState(false);
   const [awaitingInfraOverlay, setAwaitingInfraOverlay] = useState(false);
   const [mapCenter, setMapCenter] = useState<string>('-157.9524328569605,21.435835030873754');
   const [mapScale, setMapScale] = useState<string>('288895.277144');
+  const [isMapLoading, setIsMapLoading] = useState(false);
 
   // Removed simulated sample resources and related chat helper
 
@@ -104,8 +103,6 @@ export default function App() {
   const [chatInput, setChatInput] = useState('');
   const [aiContextItems, setAiContextItems] = useState<string[]>([]);
   const [incidentViewSet, setIncidentViewSet] = useState(false);
-  const [dataLayerRegionFilter, setDataLayerRegionFilter] = useState<string[]>([]);
-  const [dataLayerIncidentFilter, setDataLayerIncidentFilter] = useState<string[]>([]);
   // Removed: auto-swap map behavior after Tesoro prompt
 
 
@@ -318,6 +315,7 @@ export default function App() {
           {...commonProps}
           onZoomToLocation={(center: string, scale: string) => {
             if (showFullscreenMap) {
+              setIsMapLoading(true);
               setMapCenter(center);
               setMapScale(scale);
             }
@@ -331,13 +329,10 @@ export default function App() {
           onRecommendActions={() => setShowActionPoints(true)}
           onZoomToLocation={(center: string, scale: string) => {
             if (showFullscreenMap) {
+              setIsMapLoading(true);
               setMapCenter(center);
               setMapScale(scale);
             }
-          }}
-          onApplyDataLayerFilter={(incident: string) => {
-            setDataLayerRegionFilter([]); // Clear region filter (select all)
-            setDataLayerIncidentFilter([incident]);
           }}
         />;
       case 'incident-roster':
@@ -346,6 +341,7 @@ export default function App() {
           isMapExpanded={showCopCard}
           onZoomToLocation={(center: string, scale: string) => {
             if (showFullscreenMap) {
+              setIsMapLoading(true);
               setMapCenter(center);
               setMapScale(scale);
             }
@@ -382,13 +378,14 @@ export default function App() {
     <>
       {showMap && (
         <div className="w-full h-[300px] border border-border rounded-lg overflow-hidden">
-          <arcgis-embedded-map
-            style={{ height: '100%', width: '100%', display: 'block' }}
-            item-id="9c2dfec70c97418699943fdb96f1b54f"
-            theme="light"
-            center="-157.9524328569605,21.435835030873754"
-            scale="288895.277144"
-            portal-url="https://disastertech.maps.arcgis.com"
+          <iframe
+            src="https://disasterresponse.maps.arcgis.com/apps/instant/basic/index.html?appid=d0bc9065603b404288e1840c006958de"
+            width="100%"
+            height="100%"
+            frameBorder="0"
+            scrolling="no"
+            style={{ display: 'block', border: 'none' }}
+            title="ArcGIS Map"
           />
         </div>
       )}
@@ -501,8 +498,6 @@ export default function App() {
               PRATUS AI
             </Button>
           </div>
-          {/* User Avatar */}
-          <div className="bg-center bg-cover bg-no-repeat h-[46px] rounded-[72px] shrink-0 w-11" style={{ backgroundImage: `url('${imgCapsule}'), url('${imgCapsule1}')` }} />
         </div>
       </div>
 
@@ -523,57 +518,9 @@ export default function App() {
               />
             </div>
             
-            {/* Planning Content - 50/50 Split Layout */}
-            <div className="flex-1 p-6 flex flex-col overflow-hidden">
-              <div className={`flex-1 flex gap-6 overflow-hidden transition-all duration-300`}>
-                {/* Planning Phase Content - Left Side - Scrollable */}
-                <div className={`flex flex-col overflow-hidden ${showCopCard ? 'w-1/2' : 'w-full'}`}>
-                  <div className="flex-1 overflow-y-auto pr-2">
-                    {renderCurrentPhase()}
-                  </div>
-                  
-                </div>
-                
-                {/* Common Operating Picture Card - Right Side - Fixed */}
-                {showCopCard && (
-                  <div className="w-1/2 flex flex-col overflow-hidden">
-                    <Card className="flex flex-col h-full overflow-hidden">
-                      <CardHeader>
-                        <div className="flex items-center justify-between">
-                          <CardTitle className="flex items-center gap-2">
-                            <svg className="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-                            </svg>
-                            Common Operating Picture
-                          </CardTitle>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setShowCopCard(false)}
-                            className="hover:bg-muted flex items-center gap-2"
-                          >
-                            <X className="w-4 h-4" />
-                            Hide
-                          </Button>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="flex-1 space-y-4">
-                        {/* Map */}
-                        <div className="w-full border border-border rounded-lg overflow-hidden bg-card relative" style={{ height: '600px', width: '700px' }}>
-                          <arcgis-embedded-map
-                            style={{ height: '600px', width: '100%', display: 'block' }}
-                            item-id="9c2dfec70c97418699943fdb96f1b54f"
-                            theme="light"
-                            center="-157.9524328569605,21.435835030873754"
-                            scale="288895.277144"
-                            portal-url="https://disastertech.maps.arcgis.com"
-                          />
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </div>
-                )}
-              </div>
+            {/* Planning Content - Black Screen Only */}
+            <div className="flex-1 bg-black">
+              {/* Black screen - no content */}
             </div>
           </div>
         </div>
@@ -680,43 +627,41 @@ export default function App() {
       {/* Fullscreen ArcGIS Map Overlay */}
       {showFullscreenMap && (
         <div className="fixed inset-0 z-50 bg-black">
-          <div className="absolute inset-0">
-            <arcgis-embedded-map
-              style={{ height: '100%', width: '100%', display: 'block' }}
-              item-id="9c2dfec70c97418699943fdb96f1b54f"
-              theme="light"
-              center={mapCenter}
-              scale={mapScale}
-              portal-url="https://disastertech.maps.arcgis.com"
+          {/* Top Navigation Bar in Map View */}
+          <div className="absolute top-0 left-0 right-0 bg-black h-16 w-full z-50 border-b border-border flex items-center">
+            {/* Left: PRATUS Logo */}
+            <div className="flex-shrink-0">
+              <div className="bg-gradient-to-r box-border content-stretch flex flex-col from-[#02a3fe] from-[8.524%] gap-8 items-center justify-center overflow-clip p-[8px] relative shrink-0 size-16 to-[#6876ee] to-[94.739%]">
+                <div className="content-stretch flex flex-col gap-11 items-start justify-start relative shrink-0">
+                  <div className="relative shrink-0 size-14">
+                    <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 56 56">
+                      <g id="Capsule">
+                        <path d={svgPaths.p29a8a500} fill="white" id="Vector" />
+                      </g>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+          
+          <div className="absolute inset-0" style={{ paddingTop: '64px' }}>
+            <iframe
+              key={`${mapCenter}-${mapScale}`}
+              src={`https://disasterresponse.maps.arcgis.com/apps/instant/basic/index.html?appid=d0bc9065603b404288e1840c006958de&center=${mapCenter}&scale=${mapScale}`}
+              width="100%"
+              height="100%"
+              frameBorder="0"
+              scrolling="no"
+              style={{ display: 'block', border: 'none' }}
+              title="ArcGIS Map"
+              onLoad={() => setIsMapLoading(false)}
             />
           </div>
-          {/* Data Layers overlay with collapse/expand (right side) */}
-          {!rightPanelCollapsed && (
-            <div className="absolute right-4 z-40" style={{ top: '80px', width: '360px' }}>
-              <div className="relative">
-                <DataLayers
-                  className="border border-border rounded-md shadow-sm"
-                  style={{ height: '540px', backgroundColor: 'black' }}
-                  onCollapse={() => setRightPanelCollapsed(true)}
-                  regionFilter={dataLayerRegionFilter}
-                  setRegionFilter={setDataLayerRegionFilter}
-                  incidentFilter={dataLayerIncidentFilter}
-                  setIncidentFilter={setDataLayerIncidentFilter}
-                />
-              </div>
-            </div>
-          )}
-          {rightPanelCollapsed && (
-            <div
-              className="absolute z-40 cursor-pointer opacity-80 hover:opacity-100"
-              style={{ top: '80px', right: 0, height: '540px', width: '32px', backgroundColor: '#000000' }}
-              onClick={() => setRightPanelCollapsed(false)}
-              title="Expand data layers"
-            >
-              <div className="w-full flex justify-center" style={{ paddingTop: '10px' }}>
-                <Layers className="w-4 h-4 text-white opacity-90" aria-hidden />
-              </div>
-            </div>
+          {/* White loading overlay - covers entire screen */}
+          {isMapLoading && (
+            <div className="fixed inset-0 bg-white" style={{ zIndex: 9999 }} />
           )}
           {/* Bottom-dock highlight overlay removed */}
           {/* Removed clickable orange points overlay */}
@@ -869,18 +814,6 @@ export default function App() {
               </div>
             </div>
           )}
-          <div className="absolute top-4 right-4 z-[60]">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowFullscreenMap(false)}
-              className="hover:bg-muted flex items-center gap-2"
-              style={{ backgroundColor: 'black' }}
-            >
-              <X className="w-4 h-4" />
-              Exit Map
-            </Button>
-          </div>
           {/* Click-capture overlay for selecting polygons/points on the map */}
           {isSelectingOnMap && (
             <div
@@ -907,42 +840,35 @@ export default function App() {
           {mapPanelDock === 'left' ? (
             <>
               {!leftPanelCollapsed && (
-                <div className="absolute top-0 bottom-0 left-0 border-r border-border" style={{ width: '33.33vw', overflow: 'hidden', backgroundColor: 'black' }}>
-                  <div className="relative h-full flex flex-col" style={{ overflow: 'hidden', backgroundColor: 'black' }}>
-                    {/* Drag-to-bottom handle removed */}
-                    <div className="border-b border-border flex-shrink-0" style={{ position: 'sticky', top: 0, zIndex: 50, backgroundColor: 'black' }}>
-                      <style>{`
-                        .planning-stepper-map-view .bg-card {
-                          background-color: black !important;
-                          border-bottom: none !important;
-                        }
-                        .planning-stepper-map-view .justify-center {
-                          justify-content: flex-start !important;
-                        }
-                        .planning-stepper-map-view button::after {
-                          display: none !important;
-                        }
-                      `}</style>
-                      <div className="flex items-center justify-between planning-stepper-map-view">
-                        <div style={{ flex: 1 }}>
-                          <PlanningPStepper
-                            phases={displayedPeriod.phases}
-                            currentPhaseId={currentPhaseId}
-                            onPhaseSelect={setCurrentPhaseId}
-                            operationalPeriodNumber={displayedPeriod.number}
-                          />
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="hover:bg-muted"
-                          onClick={() => setLeftPanelCollapsed(true)}
-                          title="Collapse panel"
-                        >
-                          <ChevronLeft className="w-4 h-4" />
-                        </Button>
+                <>
+                  {/* Full-width top bar with stepper */}
+                  <div className="absolute left-0 right-0 border-b border-border flex-shrink-0" style={{ top: '64px', zIndex: 50, backgroundColor: 'black', paddingBottom: '9px' }}>
+                    <style>{`
+                      .planning-stepper-map-view .bg-card {
+                        background-color: black !important;
+                        border-bottom: none !important;
+                      }
+                      .planning-stepper-map-view .justify-center {
+                        justify-content: flex-start !important;
+                      }
+                      .planning-stepper-map-view button::after {
+                        display: none !important;
+                      }
+                    `}</style>
+                    <div className="flex items-center planning-stepper-map-view">
+                      <div style={{ flex: 1 }}>
+                        <PlanningPStepper
+                          phases={displayedPeriod.phases}
+                          currentPhaseId={currentPhaseId}
+                          onPhaseSelect={setCurrentPhaseId}
+                          operationalPeriodNumber={displayedPeriod.number}
+                        />
                       </div>
                     </div>
+                  </div>
+                  {/* Left panel content */}
+                  <div className="absolute bottom-0 left-0 border-r border-border" style={{ top: '64px', width: '33.33vw', overflow: 'hidden', backgroundColor: 'black', paddingTop: '69px' }}>
+                    <div className="relative h-full flex flex-col" style={{ overflow: 'hidden', backgroundColor: 'black' }}>
               {/* Planning content - fills remaining space above fixed chat */}
               <div className="flex-1 overflow-hidden" style={{ position: 'relative', zIndex: 1 }}>
                 <div className="h-full overflow-y-auto p-6">
@@ -1093,13 +1019,14 @@ export default function App() {
                   </div>
                  )}
               </div>
+                    </div>
                   </div>
-                </div>
+                </>
               )}
               {leftPanelCollapsed && (
                 <div
-                  className="absolute top-0 bottom-0 left-0 z-40 cursor-pointer opacity-80 hover:opacity-100"
-                  style={{ width: '5vw', backgroundColor: '#000000' }}
+                  className="absolute bottom-0 left-0 z-40 cursor-pointer opacity-80 hover:opacity-100"
+                  style={{ top: '64px', width: '5vw', backgroundColor: '#000000' }}
                   onClick={() => setLeftPanelCollapsed(false)}
                   title="Expand panel"
                 />

@@ -44,67 +44,23 @@ export function ObjectivesActionsPhase({ data = {}, onDataChange, onComplete, on
   const [objectives, setObjectives] = useState<Objective[]>(data.objectives || [
     {
       id: '1',
-      title: 'Gulf Coast Pipeline Spill — Plaquemines Parish, LA',
+      title: 'Seattle Floods',
       type: 'Operational',
-      actions: [],
-      childIncidents: [
-        {
-          id: '1a',
-          title: 'Bayou Dularge Contamination — Secondary Impact Zone',
-          type: 'Operational',
-          actions: []
-        },
-        {
-          id: '1b',
-          title: 'Estuarine Wildlife Area Response — Barataria Bay',
-          type: 'Operational',
-          actions: []
-        }
-      ]
+      actions: []
     },
     {
       id: '2',
-      title: 'Santa Barbara Offshore Platform Leak — Santa Barbara, CA',
-      type: 'Operational',
-      actions: []
-    },
-    {
-      id: '3',
-      title: 'Delaware River Tanker Spill — Philadelphia, PA',
+      title: 'FIFA World Cup 2026',
       type: 'Operational',
       actions: [],
       childIncidents: [
         {
-          id: '3a',
-          title: 'Port of Philadelphia Terminal Contamination',
-          type: 'Operational',
-          actions: []
-        },
-        {
-          id: '3b',
-          title: 'Delaware Estuary Shoreline Protection',
+          id: '2a',
+          title: 'Seattle Games: FIFA World Cup 2026',
           type: 'Operational',
           actions: []
         }
       ]
-    },
-    {
-      id: '4',
-      title: 'Straits of Mackinac Sheen — Mackinaw City, MI',
-      type: 'Operational',
-      actions: []
-    },
-    {
-      id: '5',
-      title: 'Galveston Bay Barge Collision — Galveston, TX',
-      type: 'Operational',
-      actions: []
-    },
-    {
-      id: '6',
-      title: 'Mobile Bay Pipeline Release — Mobile, AL',
-      type: 'Operational',
-      actions: []
     }
   ]);
 
@@ -133,43 +89,35 @@ export function ObjectivesActionsPhase({ data = {}, onDataChange, onComplete, on
 
   // Available incident types
   const incidentTypes = [
-    'Pipeline Spill',
-    'Platform Leak',
-    'Tanker Spill',
-    'Barge Collision',
-    'Sheen/Surface Oil',
-    'Pipeline Release',
-    'Vessel Incident',
+    'River Flooding',
+    'Urban Flooding',
+    'Storm Drain Overflow',
+    'Infrastructure Damage',
+    'World Cup Event',
+    'Road Closure',
+    'Emergency Evacuation',
     'Other'
   ];
 
   // Get incident type based on objective title
   const getIncidentType = (objective: Objective): string => {
     const title = objective.title.toLowerCase();
-    if (title.includes('pipeline spill') || title.includes('pipeline release')) {
-      return title.includes('release') ? 'Pipeline Release' : 'Pipeline Spill';
-    }
-    if (title.includes('platform') && title.includes('leak')) return 'Platform Leak';
-    if (title.includes('tanker') && title.includes('spill')) return 'Tanker Spill';
-    if (title.includes('barge') && title.includes('collision')) return 'Barge Collision';
-    if (title.includes('sheen')) return 'Sheen/Surface Oil';
-    if (title.includes('vessel')) return 'Vessel Incident';
+    if (title.includes('river flooding') || title.includes('duwamish')) return 'River Flooding';
+    if (title.includes('storm drain') || title.includes('overflow')) return 'Storm Drain Overflow';
+    if (title.includes('downtown') || title.includes('neighborhood flooding') || title.includes('ballard')) return 'Urban Flooding';
+    if (title.includes('world cup') || title.includes('fifa') || title.includes('fan zone')) return 'World Cup Event';
+    if (title.includes('road') && title.includes('closure')) return 'Road Closure';
+    if (title.includes('substation') || title.includes('seawall') || title.includes('infrastructure')) return 'Infrastructure Damage';
+    if (title.includes('evacuation')) return 'Emergency Evacuation';
     return 'Other';
   };
 
   // Get severity level for each incident
   const getIncidentSeverity = (id: string): 'Minor' | 'Moderate' | 'Serious' | 'Severe' | 'Critical' => {
     switch (id) {
-      case '1': return 'Serious'; // Gulf Coast Pipeline Spill
-      case '1a': return 'Moderate'; // Bayou Dularge Contamination (child)
-      case '1b': return 'Serious'; // Estuarine Wildlife Area Response (child)
-      case '2': return 'Moderate'; // Santa Barbara Offshore Platform Leak
-      case '3': return 'Moderate'; // Delaware River Tanker Spill
-      case '3a': return 'Moderate'; // Port Terminal Contamination (child)
-      case '3b': return 'Minor'; // Delaware Estuary Protection (child, preventive)
-      case '4': return 'Minor'; // Straits of Mackinac Sheen
-      case '5': return 'Severe'; // Galveston Bay Barge Collision
-      case '6': return 'Serious'; // Mobile Bay Pipeline Release
+      case '1': return 'Severe'; // Seattle Floods
+      case '2': return 'Moderate'; // FIFA World Cup 2026
+      case '2a': return 'Moderate'; // Seattle Games: FIFA World Cup 2026 (child)
       default: return 'Moderate';
     }
   };
@@ -239,135 +187,51 @@ export function ObjectivesActionsPhase({ data = {}, onDataChange, onComplete, on
     switch (id) {
       case '1':
         return {
-          description: 'Subsurface pipeline release impacting marshlands and adjacent waterways; containment booms deployed along bayou inlets.',
-          location: 'Plaquemines Parish, LA',
+          description: 'Atmospheric river event bringing 4-7 inches of rain across Seattle; major flooding along Duwamish River affecting Georgetown and South Park neighborhoods; storm drain systems at capacity citywide.',
+          location: 'Seattle, WA - Multiple Neighborhoods',
           status: 'Active',
-          startTime: 'Today 06:40',
-          estimatedVolume: '~2,500 bbl (TBD)',
-          shorelineImpact: 'Low‑moderate marsh sheen; sensitive habitat protection in progress',
-          responsibleParty: 'Gulf Midstream Partners',
-          incidentCommander: 'USCG Sector NOLA (Unified)',
-          lastUpdate: 'Boom expansion and skimmer staging underway'
+          startTime: 'Today 04:15',
+          estimatedVolume: '127 blocked catch basins',
+          shorelineImpact: 'Duwamish River 6 feet above normal; Elliott Bay seawall monitoring',
+          responsibleParty: 'City of Seattle',
+          incidentCommander: 'Seattle Emergency Management (Unified Command)',
+          lastUpdate: 'Emergency pump stations activated; SDOT crews deployed citywide'
         };
       case '2':
         return {
-          description: 'Platform equipment failure with intermittent discharge; offshore sheen moving southwest with current.',
-          location: 'Santa Barbara Channel, CA',
+          description: 'FIFA World Cup 2026 host city preparations; coordinating venue operations at Lumen Field, fan zones, transportation, security, and emergency services for international soccer tournament.',
+          location: 'Seattle Metro Area - Lumen Field Primary Venue',
           status: 'Active',
-          startTime: 'Yesterday 22:15',
-          estimatedVolume: '~800 bbl (prelim.)',
-          shorelineImpact: 'Minimal; shoreline assessment teams deployed',
-          responsibleParty: 'Pacific Offshore Energy',
-          incidentCommander: 'USCG/MSRC (Unified)',
-          lastUpdate: 'Repair crew on platform; overflight scheduled 16:00'
+          startTime: '2024-01-15 09:00',
+          estimatedVolume: '80,000 capacity per match',
+          shorelineImpact: 'N/A - Special Event Operations',
+          responsibleParty: 'City of Seattle / FIFA',
+          incidentCommander: 'Seattle Special Events & FIFA Coordination',
+          lastUpdate: 'Security planning phase; transportation coordination with King County Metro'
         };
-      case '3':
+      case '2a':
         return {
-          description: 'Tanker manifold leak alongside berth; harbor booming complete with vacuum trucks on scene.',
-          location: 'Philadelphia, PA',
+          description: 'Match day operations for FIFA World Cup 2026 games hosted at Lumen Field; coordinating stadium operations, fan access, security screening, transportation management, and emergency medical services for international matches.',
+          location: 'Lumen Field and surrounding SoDo District, Seattle',
           status: 'Active',
-          startTime: 'Today 05:20',
-          estimatedVolume: '~350 bbl',
-          shorelineImpact: 'Contained within berth; no river shoreline impacts observed',
-          responsibleParty: 'RiverFuel Logistics',
-          incidentCommander: 'USCG Sector Delaware Bay',
-          lastUpdate: 'Product transfer halted; repair plan under review'
-        };
-      case '4':
-        return {
-          description: 'Reported surface sheen near Straits; source under investigation; precautionary booming at key inlets.',
-          location: 'Mackinaw City, MI',
-          status: 'Monitoring',
-          startTime: 'Today 07:10',
-          estimatedVolume: 'TBD (trace sheen)',
-          shorelineImpact: 'None confirmed; environmental monitoring ongoing',
-          responsibleParty: 'Unknown — under investigation',
-          incidentCommander: 'State/USCG (Unified)',
-          lastUpdate: 'Sampling initiated; overwater drone survey requested'
-        };
-      case '5':
-        return {
-          description: 'Barge collision released product in channel; current and tide driving sheen toward outer bay.',
-          location: 'Galveston, TX',
-          status: 'Active',
-          startTime: 'Today 03:55',
-          estimatedVolume: '~1,200 bbl (est.)',
-          shorelineImpact: 'Potential for marsh impact with outgoing tide',
-          responsibleParty: 'Coastal Marine Transport',
-          incidentCommander: 'USCG Sector Houston‑Galveston',
-          lastUpdate: 'Secondary booming and skimmer ops scaling up'
-        };
-      case '6':
-        return {
-          description: 'Pipeline release near wetlands fringe; access constraints impacting heavy equipment placement.',
-          location: 'Mobile, AL',
-          status: 'Active',
-          startTime: 'Today 04:30',
-          estimatedVolume: '~600 bbl (prelim.)',
-          shorelineImpact: 'Localized wetland impact; wildlife teams engaged',
-          responsibleParty: 'Bay Shore Pipelines',
-          incidentCommander: 'USCG Sector Mobile (Unified)',
-          lastUpdate: 'Access matting and vacuum support in progress'
-        };
-      case '1a':
-        return {
-          description: 'Secondary contamination zone downstream from primary spill site; product migration detected in shallow bayou channels requiring additional containment measures.',
-          location: 'Bayou Dularge, Plaquemines Parish, LA',
-          status: 'Active',
-          startTime: 'Today 09:15',
-          estimatedVolume: '~400 bbl (migrated)',
-          shorelineImpact: 'Moderate; active protection of sensitive marsh areas',
-          responsibleParty: 'Gulf Midstream Partners (parent incident)',
-          incidentCommander: 'USCG Sector NOLA - Marine Branch',
-          lastUpdate: 'Additional boom deployment and skimming operations initiated'
-        };
-      case '1b':
-        return {
-          description: 'Oil sheen detected in estuarine wildlife refuge requiring specialized response protocols; nesting bird colonies at risk during active breeding season.',
-          location: 'Barataria Bay Wildlife Management Area, LA',
-          status: 'Active',
-          startTime: 'Today 11:30',
-          estimatedVolume: '~150 bbl (surface sheen)',
-          shorelineImpact: 'High sensitivity; wildlife hazing and nest protection underway',
-          responsibleParty: 'Gulf Midstream Partners (parent incident)',
-          incidentCommander: 'USCG/USFWS (Unified)',
-          lastUpdate: 'Wildlife specialists deployed; absorbent boom placement in progress'
-        };
-      case '3a':
-        return {
-          description: 'Product accumulation at terminal berth area; contaminated ballast water containment and recovery operations ongoing with specialized vacuum equipment.',
-          location: 'Port of Philadelphia Terminal 5, Philadelphia, PA',
-          status: 'Active',
-          startTime: 'Today 07:45',
-          estimatedVolume: '~200 bbl (berth area)',
-          shorelineImpact: 'Contained within terminal; no open water release',
-          responsibleParty: 'RiverFuel Logistics (parent incident)',
-          incidentCommander: 'USCG Sector Delaware Bay - Waterways',
-          lastUpdate: 'Terminal operations suspended; recovery operations at 60% completion'
-        };
-      case '3b':
-        return {
-          description: 'Precautionary shoreline protection measures deployed along Delaware Estuary sensitive areas; monitoring stations established at critical wildlife habitats and water intakes.',
-          location: 'Delaware Estuary, Philadelphia to Wilmington, DE',
-          status: 'Monitoring',
-          startTime: 'Today 08:20',
-          estimatedVolume: 'Preventive (no confirmed release)',
-          shorelineImpact: 'Preventive measures; no current impact',
-          responsibleParty: 'RiverFuel Logistics (parent incident)',
-          incidentCommander: 'USCG Sector Delaware Bay - Prevention',
-          lastUpdate: 'Protective booming at water intakes; ongoing surveillance flights'
+          startTime: '2026-06-15 (Match Days TBD)',
+          estimatedVolume: '6 matches scheduled',
+          shorelineImpact: 'N/A - Event Operations',
+          responsibleParty: 'Seattle Host Committee / FIFA',
+          incidentCommander: 'Seattle Police Dept. & Fire Dept. (Unified)',
+          lastUpdate: 'Venue preparation 65% complete; training for event staff ongoing'
         };
       default:
         return {
-          description: 'Pipeline release near wetlands fringe; access constraints impacting heavy equipment placement.',
-          location: 'Mobile, AL',
+          description: 'Incident details not available.',
+          location: 'Seattle, WA',
           status: 'Active',
-          startTime: 'Today 04:30',
-          estimatedVolume: '~600 bbl (prelim.)',
-          shorelineImpact: 'Localized wetland impact; wildlife teams engaged',
-          responsibleParty: 'Bay Shore Pipelines',
-          incidentCommander: 'USCG Sector Mobile (Unified)',
-          lastUpdate: 'Access matting and vacuum support in progress'
+          startTime: 'TBD',
+          estimatedVolume: 'N/A',
+          shorelineImpact: 'N/A',
+          responsibleParty: 'City of Seattle',
+          incidentCommander: 'TBD',
+          lastUpdate: 'No updates available'
         };
     }
   };

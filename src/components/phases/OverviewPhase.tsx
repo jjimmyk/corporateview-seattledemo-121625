@@ -40,27 +40,27 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [editingSourceId, setEditingSourceId] = useState<string | null>(null);
   const [filterMode, setFilterMode] = useState<'region' | 'incident'>('region');
-  const [selectedRegion, setSelectedRegion] = useState<string>('gulf-coast');
-  const [selectedIncident, setSelectedIncident] = useState<string>('oil-spill-alpha');
+  const [selectedRegion, setSelectedRegion] = useState<string>('downtown-seattle');
+  const [selectedIncident, setSelectedIncident] = useState<string>('flood-seattle-2025');
   const [regionPopoverOpen, setRegionPopoverOpen] = useState(false);
   const [incidentPopoverOpen, setIncidentPopoverOpen] = useState(false);
 
   // Region options
   const regions = [
-    { id: 'gulf-coast', name: 'Gulf Coast Region' },
-    { id: 'southeast', name: 'Southeast Region' },
-    { id: 'northeast', name: 'Northeast Region' },
-    { id: 'west-coast', name: 'West Coast Region' },
-    { id: 'great-lakes', name: 'Great Lakes Region' }
+    { id: 'downtown-seattle', name: 'Downtown Seattle' },
+    { id: 'north-seattle', name: 'North Seattle' },
+    { id: 'south-seattle', name: 'South Seattle' },
+    { id: 'west-seattle', name: 'West Seattle' },
+    { id: 'east-king-county', name: 'East King County' }
   ];
 
   // Incident options
   const incidents = [
-    { id: 'oil-spill-alpha', name: 'Oil Spill Alpha - Gulf Coast Pipeline' },
-    { id: 'oil-spill-beta', name: 'Oil Spill Beta - Santa Barbara Platform' },
-    { id: 'hurricane-delta', name: 'Hurricane Delta Response' },
-    { id: 'wildfire-gamma', name: 'Wildfire Gamma - California' },
-    { id: 'flood-epsilon', name: 'Flood Epsilon - Mississippi Basin' }
+    { id: 'flood-seattle-2025', name: 'Seattle Area Flooding - Atmospheric River Event' },
+    { id: 'worldcup-2026-seattle', name: 'FIFA World Cup 2026 - Seattle Host City Operations' },
+    { id: 'duwamish-flood', name: 'Duwamish River Flooding - Georgetown/South Park' },
+    { id: 'infrastructure-storm', name: 'Storm Drain Infrastructure Emergency' },
+    { id: 'worldcup-security', name: 'World Cup Security & Crowd Management' }
   ];
 
   // Function to generate data based on region and incident
@@ -120,17 +120,17 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
       {
         id: 'src4',
         name: 'Power Outages',
-        status: region === 'gulf-coast' && incident === 'hurricane-delta' ? 'Delayed' : 'Active',
+        status: (incident === 'flood-seattle-2025' || incident === 'duwamish-flood') ? 'Delayed' : 'Active',
         lastUpdated: new Date(baseTime.getTime() - randomMinutes() * 60000).toLocaleString('en-US', { 
           year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false 
         }).replace(',', ''),
         updateFrequency: 'Every 10 minutes',
-        provider: 'Regional Utility Companies',
+        provider: 'Seattle City Light',
         description: `Real-time power outage tracking for ${regionCoverage} operational area including number of customers affected, outage locations, estimated restoration times, critical infrastructure impacts affecting ${incidentName}.`,
         dataTypes: ['Outage Locations', 'Customers Affected', 'Restoration ETAs', 'Critical Infrastructure', 'Crew Status', 'Substation Status'],
         coverage: `${regionCoverage} Service Areas`,
-        reliability: region === 'gulf-coast' && incident === 'hurricane-delta' ? '95.0% uptime' : '98.5% uptime',
-        dataSources: 'Utility SCADA Systems, OMS Platforms, Field Crew Reports, Smart Meter Networks, Customer Call Centers'
+        reliability: (incident === 'flood-seattle-2025' || incident === 'duwamish-flood') ? '95.0% uptime' : '98.5% uptime',
+        dataSources: 'Seattle City Light SCADA, OMS Platforms, Field Crew Reports, Smart Meter Networks, Customer Service Center'
       },
       {
         id: 'src5',
@@ -166,7 +166,7 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
   };
 
   const [dataSources, setDataSources] = useState<DataSourceItem[]>(
-    data.dataSources || generateDataForSelection('gulf-coast', 'oil-spill-alpha')
+    data.dataSources || generateDataForSelection('downtown-seattle', 'flood-seattle-2025')
   );
 
   // Function to manually update data
@@ -571,10 +571,6 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
                       <p className="caption text-white">{source.dataSources}</p>
                     </div>
                   )}
-                  <div>
-                    <label className="text-white mb-1 block">Placeholder Field for Data</label>
-                    <p className="caption text-white">Placeholder content</p>
-                  </div>
                 </div>
               )}
             </div>
